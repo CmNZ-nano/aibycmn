@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Generator</title>
+
+  <!-- Font & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1b3a, #000);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-animation span {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.4);
+      animation: float 20s linear infinite;
+    }
+
+    @keyframes float {
+      from { transform: translateY(100vh) scale(0); }
+      to { transform: translateY(-10vh) scale(1); }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    nav button {
+      background: transparent;
+      border: 1px solid #7f7fff;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-left: 10px;
+      transition: 0.3s;
+    }
+
+    nav button:hover {
+      background: #7f7fff;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 60px 20px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      opacity: 0.8;
+    }
+
+    .generator {
+      background: rgba(255,255,255,0.05);
+      padding: 30px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      background: #000;
+      border: 1px solid #444;
+      border-radius: 12px;
+      padding: 15px;
+      color: #fff;
+      resize: none;
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn.generate {
+      background: linear-gradient(135deg, #7f7fff, #b77bff);
+      color: #000;
+    }
+
+    .btn.free {
+      background: transparent;
+      border: 1px solid #aaa;
+      color: #fff;
+    }
+
+    .btn.premium {
+      background: linear-gradient(135deg, gold, orange);
+      color: #000;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .video-preview {
+      margin-top: 40px;
+      height: 260px;
+      border-radius: 20px;
+      border: 2px dashed #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.7;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      opacity: 0.5;
+    }
+
+    /* Auth modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #111;
+      padding: 30px;
+      width: 90%;
+      max-width: 400px;
+      border-radius: 20px;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 20px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #000;
+      color: #fff;
+    }
+
+    .modal-box small {
+      display: block;
+      margin-top: 10px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 768px) {
+      .hero h2 { font-size: 2rem; }
+      header { padding: 15px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- background particles -->
+  <div class="bg-animation">
+    <span style="left:10%;animation-duration:18s"></span>
+    <span style="left:30%;animation-duration:25s"></span>
+    <span style="left:50%;animation-duration:22s"></span>
+    <span style="left:70%;animation-duration:30s"></span>
+    <span style="left:90%;animation-duration:20s"></span>
+  </div>
+
+  <header>
+    <h1>AI Video Studio</h1>
+    <nav>
+      <button onclick="openModal()">Login</button>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Generate Ultra‑Realistic AI Videos</h2>
+      <p>Type a prompt and let AI create cinematic videos</p>
+    </div>
+
+    <div class="generator">
+      <textarea placeholder="Describe your video in detail..."></textarea>
+
+      <div class="actions">
+        <button class="btn generate">Generate Video</button>
+        <button class="btn free">Free Trial</button>
+        <button class="btn premium">Premium</button>
+      </div>
+
+      <div class="video-preview">
+        Video preview will appear here
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 AI Video Studio · All rights reserved
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-box">
+      <h3>Login</h3>
+      <input type="email" placeholder="Email" />
+      <input type="password" placeholder="Password" />
+      <button class="btn generate" style="width:100%">Login</button>
+      <small>Forgot password?</small>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      document.getElementById('authModal').classList.add('active');
+    }
+
+    function logout() {
+      alert('Logged out successfully');
+    }
+
+    document.getElementById('authModal').addEventListener('click', e => {
+      if (e.target.id === 'authModal') {
+        e.target.classList.remove('active');
+      }
+    });
+  </script>
+
+</body>
+</html>
